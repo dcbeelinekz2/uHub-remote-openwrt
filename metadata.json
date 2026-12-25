@@ -1,0 +1,8 @@
+{
+  "name": "uHub OpenWrt Studio",
+  "description": "Конфигуратор DC++ хаба uHub для OpenWrt с валидацией настроек, редактором пользователей, ACL, плагинов, firewall и генератором полезных shell-скриптов.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

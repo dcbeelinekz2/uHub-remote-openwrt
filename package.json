@@ -1,7 +1,9 @@
 {
-  "name": "react-example",
+  "name": "uhub-openwrt-studio",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Конфигуратор DC++ хаба uHub для OpenWrt с валидацией настроек и генератором скриптов",
+  "author": "dcbeelinekz",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

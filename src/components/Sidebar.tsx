@@ -127,6 +127,9 @@ export function Sidebar({
           <RotateCcw className="w-4 h-4 shrink-0" />
           <span className="whitespace-nowrap">Сбросить настройки</span>
         </button>
+        <div className="pt-2 px-3 border-t border-slate-100 dark:border-slate-800/80 text-[11px] text-slate-500 dark:text-slate-400">
+          Идея: <span className="font-mono text-slate-700 dark:text-slate-300">dcbeelinekz</span>
+        </div>
       </div>
     </div>
   );

@@ -243,6 +243,15 @@ export default function App() {
             />
           )}
         </main>
+
+        <footer className="border-t border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 py-4">
+          <div className="w-full max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span>uHub OpenWrt Studio · Все настройки сохраняются локально в браузере</span>
+            <span>
+              Идея проекта: <span className="font-mono text-slate-700 dark:text-slate-300">dcbeelinekz</span>
+            </span>
+          </div>
+        </footer>
       </div>
 
       <ExportModal

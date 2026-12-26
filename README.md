@@ -83,12 +83,73 @@ npm run lint
 
 ### На самом роутере OpenWrt (через `uhttpd`)
 
-1. Выполните `npm run build` на компьютере.
-2. Скопируйте содержимое папки `dist/` на роутер, например в `/www/uhub-studio/`:
-   ```bash
-   scp -r dist/* root@192.168.1.1:/www/uhub-studio/
-   ```
-3. Откройте страницу по адресу `http://192.168.1.1/uhub-studio/`.
+На сам роутер **Node.js ставить не нужно**: проект собирается один раз на компьютере в статические файлы (`dist/`), а на OpenWrt отдаётся встроенным веб-сервером **`uhttpd`**.
+
+#### 1. Соберите проект на компьютере
+
+```bash
+npm install
+npm run build
+```
+
+В результате появится папка `dist/` (обычно несколько сотен килобайт).
+
+> Перед копированием проверьте свободное место на роутере командой `df -h /overlay`. Если места мало, используйте путь на USB-диске (например, `/mnt/sda1/uhub-studio`) вместо `/www-uhub`.
+
+#### 2. Скопируйте сборку на роутер
+
+Замените `192.168.1.1` на IP вашего роутера:
+
+```bash
+ssh root@192.168.1.1 "mkdir -p /www-uhub"
+scp -r dist/* root@192.168.1.1:/www-uhub/
+```
+
+#### 3. Включите отдельный сайт в `uhttpd` (рекомендуемый способ)
+
+Отдельный порт (`8080`) не мешает LuCI и корректно отдаёт пути `/assets/...` без правки конфигов сборки:
+
+```bash
+ssh root@192.168.1.1 '
+uci -q delete uhttpd.uhubstudio
+uci set uhttpd.uhubstudio=uhttpd
+uci add_list uhttpd.uhubstudio.listen_http="0.0.0.0:8080"
+uci set uhttpd.uhubstudio.home="/www-uhub"
+uci set uhttpd.uhubstudio.index_page="index.html"
+uci set uhttpd.uhubstudio.error_page="/index.html"
+uci set uhttpd.uhubstudio.no_dirlists="1"
+uci commit uhttpd
+/etc/init.d/uhttpd restart
+'
+```
+
+После этого откройте в браузере (внутри LAN):
+
+```text
+http://192.168.1.1:8080
+```
+
+> По умолчанию в OpenWrt входящий трафик из **WAN** на порт `8080` закрыт — интерфейс будет доступен только из вашей локальной сети.
+
+#### Альтернатива: в подпапку `/www/uhub-studio/` (без второго порта)
+
+Если хотите открывать страницу по адресу `http://192.168.1.1/uhub-studio/`, соберите её с относительными путями (`--base=./`):
+
+```bash
+npx vite build --base=./
+ssh root@192.168.1.1 "mkdir -p /www/uhub-studio"
+scp -r dist/* root@192.168.1.1:/www/uhub-studio/
+```
+
+#### Как обновить или удалить
+
+- **Обновить:** повторите `npm run build` и `scp -r dist/* root@192.168.1.1:/www-uhub/` (или для варианта с подпапкой — `npx vite build --base=./` и копирование в `/www/uhub-studio/`).
+- **Удалить (для варианта с портом `8080`):**
+  ```bash
+  uci delete uhttpd.uhubstudio && uci commit uhttpd && /etc/init.d/uhttpd restart && rm -rf /www-uhub
+  ```
+
+> Помните: эта страница работает в браузере как **генератор и редактор конфигов/скриптов** — скачанный из неё `deploy-uhub.sh` нужно отдельно запустить по SSH, чтобы установить и настроить сам сервис `uhub`.
 
 ### Через Nginx
 
